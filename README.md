@@ -1,29 +1,50 @@
-# GG Software Engineer Challenge
+# Word Tiles
 
-## Requirements Specified In The Challenge
-- [ ] Auto-solver functionality to find the best possible high scores in levels
-- [x] The game is playable in both portrait and landscape mode
-- [x] High score system
-- [x] Undo functionality
-- [x] Mahjong type mechanics (*blocking tiles*)
-- [x] Scoring system
-- [x] Level json files from the documentation implemented
-- [x] English dictionary for words
+A word puzzle built in Unity: letter tiles are stacked in mahjong-style layers, and only
+tiles that are not covered can be picked. Build English words from the free tiles, score
+them by letter value, and clear the board. Built as a take-home technical challenge.
 
-## Additional Features
- - DOTween is used for animations
- - Object pooling is used for tiles
+## Features
 
-## Extra
-There are few things that I would improve given more time:
+- Mahjong-style blocking: a tile is playable only when nothing covers it
+- Word validation against a full English dictionary
+- Letter-based scoring with a per-level high score
+- Undo, built on a move record of every tile placed
+- Levels loaded from JSON level files
+- Portrait and landscape layouts
+- Save system (JSON in PlayerPrefs) with a custom inspector for debugging saves
+- Tile object pooling, DOTween animations
 
-   - Change the game ending logic to eliminate edge cases
-   - Add more animations
-   - Add more visual effects & sounds
-   
-## Contact
-- [LinkedIn](https://www.linkedin.com/in/yusufbektas/)
-- [GitHub](https://github.com/agolho)
-- [Email](mailto:agolho@gmail.com)
+## Architecture
 
-### PS: If you are reading this, I hope you have a great day! 🌞
+Unity 2021.3 · C# · DOTween
+
+The scene has a single entry point. `Initializer` builds a `GameScriptsConfig` holding
+references to every manager and gameplay script, then initializes each one through the
+`IInitializable` interface. Managers get their dependencies from that config instead of
+finding each other through singletons or `FindObjectOfType`, so start-up order is explicit
+and each system can be read on its own.
+
+| Path (`Assets/_Game/Scripts/`) | Responsibility |
+| --- | --- |
+| `Structure/Initializer.cs`, `IInitializable.cs`, `GameScriptsConfig.cs` | Entry point and dependency wiring |
+| `Managers/LevelManager.cs`, `TileManager.cs` | Load level data, lay out tiles, track which tiles are free |
+| `GameplayScripts/WordFormArea.cs`, `LetterTile.cs` | Picking tiles, forming and submitting words, undo |
+| `Managers/ScoreManager.cs`, `Data/LetterScoreData.cs` | Letter values and scoring |
+| `Utils/WordService.cs`, `Data/DictionaryData.cs` | Dictionary lookup |
+| `Managers/SaveManager.cs`, `Editor/SaveManagerEditor.cs` | Persistence and its editor tooling |
+| `Utils/TilePooler.cs` | Tile pooling |
+
+## What I would do next
+
+- Finish the auto-solver that searches for the best possible score per level (part of the original brief, not done)
+- Tighten the end-of-level logic to cover remaining edge cases
+- More animation, effects and sound
+
+## Run it
+
+Open the folder with Unity **2021.3.18f1**, open `Assets/_Game/Scenes/Gameplay.unity` and press Play.
+
+## Author
+
+Yusuf Bektas · [Portfolio](https://agolho.github.io) · [LinkedIn](https://www.linkedin.com/in/yusufbektas/)
