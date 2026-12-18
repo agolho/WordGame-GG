@@ -14,6 +14,7 @@ namespace TileGame
         private UIManager _uiManager;
         private TilePooler _tilePooler;
         private WordService _wordService;
+        private HintManager _hintManager;
         
         private readonly List<LetterTile> _letterTiles = new List<LetterTile>();
         private readonly Stack<MoveRecord> _moveHistory = new Stack<MoveRecord>();
@@ -62,6 +63,7 @@ namespace TileGame
             _scoreManager = config.ScoreManager;
             _tilePooler = config.TilePooler;
             _uiManager = config.UIManager;
+            _hintManager = config.HintManager;
         }
 
         #region Letter Management
@@ -72,6 +74,7 @@ namespace TileGame
             _areaAvailable = false;
 
             var word = _letterTiles.Aggregate("", (current, letterTile) => current + letterTile.GetLetter().ToUpper());
+            var sentTileIds = _letterTiles.Select(letterTile => letterTile.GetTileId()).ToList();
 
             validityCheckerImage.sprite = invalidWordSprite;
             sendButton.interactable = false;
@@ -80,6 +83,7 @@ namespace TileGame
             PlaySendAnimations(word);
 
             _sentWordsDisplay.AddWord(word);
+            _hintManager?.OnWordSent(sentTileIds);
             _tileManager.CheckLevelEnd();
             _scoreManager.ChangeScore();
         }
@@ -233,6 +237,15 @@ namespace TileGame
         #endregion
 
         #region Undo
+
+        /// <summary>Send every letter in the word form area back to the board.</summary>
+        public void UndoAll()
+        {
+            while (_moveHistory.Count > 0)
+            {
+                UndoLastMove();
+            }
+        }
 
         public void UndoLastMove()
         {

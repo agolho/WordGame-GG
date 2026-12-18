@@ -81,7 +81,19 @@ namespace TileGame
             _letterScore = letterScore ?? throw new ArgumentNullException(nameof(letterScore));
         }
 
+        /// <summary>Solve a level from the start.</summary>
         public SolverResult Solve(PuzzleData puzzle, SolverSettings settings = null,
+            CancellationToken cancellationToken = default)
+        {
+            return Solve(puzzle, null, settings, cancellationToken);
+        }
+
+        /// <summary>
+        /// Solve a level part way through: only the tiles in remainingTileIds are still on the board
+        /// (null = all of them). The score covers the rest of the level: the words still to play
+        /// minus the penalty for tiles left at the end.
+        /// </summary>
+        public SolverResult Solve(PuzzleData puzzle, ICollection<int> remainingTileIds, SolverSettings settings = null,
             CancellationToken cancellationToken = default)
         {
             settings ??= new SolverSettings();
@@ -107,8 +119,25 @@ namespace TileGame
                 return new SolverResult { Error = e.Message };
             }
 
-            var trie = WordTrie.ForLetters(_dictionary, board.Letters);
-            var search = new Search(board, trie, settings, cancellationToken, stopwatch);
+            var fullBoard = board.Count == 64 ? ulong.MaxValue : (1UL << board.Count) - 1;
+            var startMask = fullBoard;
+            if (remainingTileIds != null)
+            {
+                startMask = 0UL;
+                for (var i = 0; i < board.Count; i++)
+                {
+                    if (remainingTileIds.Contains(board.Ids[i])) startMask |= 1UL << i;
+                }
+            }
+
+            var remainingLetters = new List<char>();
+            for (var i = 0; i < board.Count; i++)
+            {
+                if ((startMask & (1UL << i)) != 0) remainingLetters.Add(board.Letters[i]);
+            }
+
+            var trie = WordTrie.ForLetters(_dictionary, remainingLetters);
+            var search = new Search(board, trie, startMask, settings, cancellationToken, stopwatch);
             var result = search.Run();
             result.CandidateWords = trie.WordCount;
             result.Elapsed = stopwatch.Elapsed;
@@ -205,17 +234,19 @@ namespace TileGame
             private readonly SolverSettings _settings;
             private readonly CancellationToken _cancellationToken;
             private readonly Stopwatch _stopwatch;
+            private readonly ulong _startMask;
 
             private readonly Dictionary<ulong, Entry> _memo = new Dictionary<ulong, Entry>();
             private readonly int[] _path = new int[ScoreRules.MaxWordLength];
             private long _states;
             private bool _cancelled;
 
-            public Search(Board board, WordTrie trie, SolverSettings settings, CancellationToken cancellationToken,
-                Stopwatch stopwatch)
+            public Search(Board board, WordTrie trie, ulong startMask, SolverSettings settings,
+                CancellationToken cancellationToken, Stopwatch stopwatch)
             {
                 _board = board;
                 _trie = trie;
+                _startMask = startMask;
                 _settings = settings;
                 _cancellationToken = cancellationToken;
                 _stopwatch = stopwatch;
@@ -223,19 +254,17 @@ namespace TileGame
 
             public SolverResult Run()
             {
-                var fullBoard = _board.Count == 64 ? ulong.MaxValue : (1UL << _board.Count) - 1;
-
                 // 1. Quick, good answer from the beam search
-                var incumbent = BeamSearch(fullBoard);
+                var incumbent = BeamSearch(_startMask);
                 var result = BuildResultFromBeam(incumbent);
 
                 // 2. Try to beat it, or prove it cannot be beaten
                 try
                 {
-                    var value = SearchValue(fullBoard, incumbent.Score);
+                    var value = SearchValue(_startMask, incumbent.Score);
                     if (value > incumbent.Score)
                     {
-                        result = BuildResultFromMemo(fullBoard);
+                        result = BuildResultFromMemo(_startMask);
                     }
                     result.IsOptimal = true;
                 }
@@ -374,9 +403,9 @@ namespace TileGame
 
             #region Beam search
 
-            private BeamState BeamSearch(ulong fullBoard)
+            private BeamState BeamSearch(ulong startMask)
             {
-                var root = new BeamState { Mask = fullBoard };
+                var root = new BeamState { Mask = startMask };
                 BeamState bestEnd = null;
                 var bestEndScore = int.MinValue;
                 var beam = new List<BeamState> { root };

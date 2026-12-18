@@ -15,6 +15,7 @@ them by letter value, and clear the board. Built as a take-home technical challe
 - Save system (JSON in PlayerPrefs) with a custom inspector for debugging saves
 - Tile object pooling, DOTween animations
 - Auto-solver that finds the best possible score for each level (editor tool)
+- In-game hints and a target score, powered by the solver
 
 ## Architecture
 
@@ -36,6 +37,7 @@ and each system can be read on its own.
 | `Managers/SaveManager.cs`, `Editor/SaveManagerEditor.cs` | Persistence and its editor tooling |
 | `Utils/TilePooler.cs` | Tile pooling |
 | `Solver/LevelSolver.cs`, `Solver/WordTrie.cs`, `Editor/LevelSolverWindow.cs`, `Data/ScoreRules.cs` | Best-score solver and its editor window |
+| `Managers/HintManager.cs` | In-game hints and target score |
 
 ## Auto-solver
 
@@ -51,9 +53,19 @@ Each level gets a time limit; if a search hits it, the window shows the best ans
 it as not proven. With the current levels, all 20 are proven optimal, the slowest (62 tiles) in about 14 s.
 The solver has no Unity dependencies beyond the level data types and runs on a worker thread.
 
+### In-game hints
+
+When a level starts, `HintManager` solves it in the background and shows the best possible score as a
+target next to the score. The **Hint** button lights up the tiles of the best next word in spelling order
+and says how long it is and what it scores; letters already in the word area go back to the board first.
+The solution is kept as a plan, so while the player follows it the next hint is instant; after any other
+word the next hint solves again from the current board (2 s limit). If no word can be played but tiles
+are left, the hint ends the level instead of leaving the player stuck.
+
 ## What I would do next
 
-- Show the solver's best score on the level end screen as a target for the player
+- Show the solver's best score on the level end screen next to the player's score
+- Optionally make hints cost points or limit them per level
 - Tighten the end-of-level logic to cover remaining edge cases
 - More animation, effects and sound
 

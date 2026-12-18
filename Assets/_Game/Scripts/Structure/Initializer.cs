@@ -12,6 +12,7 @@ namespace TileGame
         [SerializeField] private ScoreManager scoreManager;
         [SerializeField] private SaveManager saveManager;
         [SerializeField] private AnalyticsManager analyticsManager;
+        [SerializeField] private HintManager hintManager;
         
         [Header("Gameplay Scripts")]
         [SerializeField] private WordFormArea wordFormArea;
@@ -43,7 +44,8 @@ namespace TileGame
                 scoreManager,
                 saveManager,
                 tilePooler,
-                analyticsManager
+                analyticsManager,
+                hintManager
                 );
             
             InitializeScript(gameManager, config);
@@ -54,6 +56,7 @@ namespace TileGame
             InitializeScript(wordFormArea, config);
             InitializeScript(saveManager, config);
             InitializeScript(tileManager, config);
+            InitializeScript(hintManager, config);
         }
 
         private static void InitializeScript(IInitializable initializableScript, GameScriptsConfig config)

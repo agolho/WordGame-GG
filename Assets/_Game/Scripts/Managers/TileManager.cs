@@ -14,6 +14,7 @@ namespace TileGame
         private WordFormArea _wordFormingArea;
         private LevelManager _levelManager;
         private TilePooler _tilePooler;
+        private HintManager _hintManager;
         
         [SerializeField] List<LetterTile> activeTiles = new List<LetterTile>();
     
@@ -32,6 +33,7 @@ namespace TileGame
             _scoreManager = config.ScoreManager;
             _wordFormingArea = config.WordFormArea;
             _tilePooler = config.TilePooler;
+            _hintManager = config.HintManager;
         }
         
         public void LoadLevel(PuzzleData levelData)
@@ -39,6 +41,7 @@ namespace TileGame
             _levelData = levelData;
             GetWordService();
             InitializeTilesFromData();
+            _hintManager?.OnLevelStarted(levelData);
         }
 
         private void InitializeTilesFromData()
@@ -91,6 +94,18 @@ namespace TileGame
         public void MoveTile(LetterTile tile)
         {
             activeTiles.Remove(tile);
+        }
+
+        /// <summary>Called by a tile just before it moves to the word form area.</summary>
+        public void OnTilePicked(LetterTile tile)
+        {
+            _hintManager?.OnTilePicked(tile);
+        }
+
+        /// <summary>Tiles still on the board (not in the word form area, not sent).</summary>
+        public IReadOnlyList<LetterTile> GetBoardTiles()
+        {
+            return activeTiles;
         }
     
         public void AddToActiveTiles(LetterTile letterTile)
@@ -154,8 +169,15 @@ namespace TileGame
             return activeTiles.Count;
         }
 
+        /// <summary>Ends the level now, for when no word can be played but the board is not empty.</summary>
+        public void FinishLevel()
+        {
+            EndLevel();
+        }
+
         private void EndLevel()
         {
+            _hintManager?.OnLevelEnded();
             ReturnAllTilesToPool();
             _levelManager.CompleteLevel();
         }
