@@ -18,7 +18,7 @@ them by letter value, and clear the board. Built as a take-home technical challe
 
 ## Architecture
 
-Unity 2021.3 · C# · DOTween
+Unity 2022.3 · C# · DOTween
 
 The scene has a single entry point. `Initializer` builds a `GameScriptsConfig` holding
 references to every manager and gameplay script, then initializes each one through the
@@ -59,7 +59,7 @@ The solver has no Unity dependencies beyond the level data types and runs on a w
 
 ## Run it
 
-Open the folder with Unity **2021.3.18f1**, open `Assets/_Game/Scenes/Gameplay.unity` and press Play.
+Open the folder with Unity **2022.3.62f3**, open `Assets/_Game/Scenes/Gameplay.unity` and press Play.
 
 ## Author
 
