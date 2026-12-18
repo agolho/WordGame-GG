@@ -212,7 +212,9 @@ namespace TileGame
         {
             yield return new WaitForSeconds(1.5f);
             _finishRoutine = null;
-            if (_levelActive) _tileManager.FinishLevel();
+            if (!_levelActive) yield break;
+            if (_wordFormArea.HasLetters()) _wordFormArea.UndoAll(); // Picked meanwhile: back to the board so they count
+            _tileManager.FinishLevel();
         }
 
         private void ClearHint()

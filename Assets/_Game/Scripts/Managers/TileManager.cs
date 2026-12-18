@@ -17,6 +17,7 @@ namespace TileGame
         private HintManager _hintManager;
         
         [SerializeField] List<LetterTile> activeTiles = new List<LetterTile>();
+        private int _unusedTilesAtLevelEnd;
     
         public WordService GetWordService() => _wordService ??= new WordService();
         
@@ -39,6 +40,7 @@ namespace TileGame
         public void LoadLevel(PuzzleData levelData)
         {
             _levelData = levelData;
+            _unusedTilesAtLevelEnd = 0;
             GetWordService();
             InitializeTilesFromData();
             _hintManager?.OnLevelStarted(levelData);
@@ -164,9 +166,13 @@ namespace TileGame
                 }
             }
         }
+        /// <summary>
+        /// Tiles left on the board when the level ended, for the end-of-level penalty.
+        /// Counted before the tiles go back to the pool, which empties the board list.
+        /// </summary>
         public int GetUnusedLetterCount()
         {
-            return activeTiles.Count;
+            return _unusedTilesAtLevelEnd;
         }
 
         /// <summary>Ends the level now, for when no word can be played but the board is not empty.</summary>
@@ -178,6 +184,7 @@ namespace TileGame
         private void EndLevel()
         {
             _hintManager?.OnLevelEnded();
+            _unusedTilesAtLevelEnd = activeTiles.Count;
             ReturnAllTilesToPool();
             _levelManager.CompleteLevel();
         }
