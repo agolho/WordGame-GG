@@ -87,7 +87,7 @@ public class LetterTile : MonoBehaviour
     {
         if (_isLocked) return;
         if (!_wordFormingArea.IsAvailable()) return;
-        if (_wordFormingArea.GetCurrentLetterCount() > 6) return;
+        if (_wordFormingArea.GetCurrentLetterCount() >= ScoreRules.MaxWordLength) return;
         
         _wordFormingArea.TakeLetterTile(this, _originalParent, _originalTransform);
         

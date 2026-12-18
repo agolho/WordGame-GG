@@ -92,7 +92,7 @@ namespace TileGame
 
         public void TakeLetterTile(LetterTile letterTile, Transform originalParent, Transform originalTransform)
         {
-            if (_letterTiles.Count > 6) return;
+            if (_letterTiles.Count >= ScoreRules.MaxWordLength) return;
             _letterTiles.Add(letterTile);
             letterTile.SetInWordArea(true);
             var moveDuration = CalculateConstantSpeedDuration(letterTile, transform, moveSpeed);
