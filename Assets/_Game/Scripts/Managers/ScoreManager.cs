@@ -53,9 +53,7 @@ namespace TileGame
     
         private int CalculateWordScore(string word)
         {
-            var wordScore = word.Sum(GetScoreForLetter);
-            wordScore *= word.Length * 10;
-            return wordScore;
+            return ScoreRules.CalculateWordScore(word.Sum(GetScoreForLetter), word.Length);
         }
     
         public int GetScoreForLetter(char letter)
@@ -76,7 +74,7 @@ namespace TileGame
         private int CalculatePenalty()
         {
             var unusedLetterCount = _tileManager.GetUnusedLetterCount();
-            return 100 * unusedLetterCount;
+            return ScoreRules.UnusedTilePenalty * unusedLetterCount;
         }
     
         public void CleanWordScore()

@@ -26,6 +26,9 @@ namespace TileGame
             }
         }
 
+        /// <summary>All dictionary words, upper case. Read-only, so it is safe to read from a worker thread.</summary>
+        public IEnumerable<string> Words => _validWords;
+
         public bool CheckIfInDictionary(string word)
         {
             return word.Length >= 2 && _validWords.Contains(word.ToUpper());

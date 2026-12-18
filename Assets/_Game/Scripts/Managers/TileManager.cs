@@ -14,8 +14,10 @@ namespace TileGame
         private WordFormArea _wordFormingArea;
         private LevelManager _levelManager;
         private TilePooler _tilePooler;
+        private HintManager _hintManager;
         
         [SerializeField] List<LetterTile> activeTiles = new List<LetterTile>();
+        private int _unusedTilesAtLevelEnd;
     
         public WordService GetWordService() => _wordService ??= new WordService();
         
@@ -32,13 +34,16 @@ namespace TileGame
             _scoreManager = config.ScoreManager;
             _wordFormingArea = config.WordFormArea;
             _tilePooler = config.TilePooler;
+            _hintManager = config.HintManager;
         }
         
         public void LoadLevel(PuzzleData levelData)
         {
             _levelData = levelData;
+            _unusedTilesAtLevelEnd = 0;
             GetWordService();
             InitializeTilesFromData();
+            _hintManager?.OnLevelStarted(levelData);
         }
 
         private void InitializeTilesFromData()
@@ -91,6 +96,18 @@ namespace TileGame
         public void MoveTile(LetterTile tile)
         {
             activeTiles.Remove(tile);
+        }
+
+        /// <summary>Called by a tile just before it moves to the word form area.</summary>
+        public void OnTilePicked(LetterTile tile)
+        {
+            _hintManager?.OnTilePicked(tile);
+        }
+
+        /// <summary>Tiles still on the board (not in the word form area, not sent).</summary>
+        public IReadOnlyList<LetterTile> GetBoardTiles()
+        {
+            return activeTiles;
         }
     
         public void AddToActiveTiles(LetterTile letterTile)
@@ -149,13 +166,25 @@ namespace TileGame
                 }
             }
         }
+        /// <summary>
+        /// Tiles left on the board when the level ended, for the end-of-level penalty.
+        /// Counted before the tiles go back to the pool, which empties the board list.
+        /// </summary>
         public int GetUnusedLetterCount()
         {
-            return activeTiles.Count;
+            return _unusedTilesAtLevelEnd;
+        }
+
+        /// <summary>Ends the level now, for when no word can be played but the board is not empty.</summary>
+        public void FinishLevel()
+        {
+            EndLevel();
         }
 
         private void EndLevel()
         {
+            _hintManager?.OnLevelEnded();
+            _unusedTilesAtLevelEnd = activeTiles.Count;
             ReturnAllTilesToPool();
             _levelManager.CompleteLevel();
         }

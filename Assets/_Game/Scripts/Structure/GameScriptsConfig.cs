@@ -17,6 +17,7 @@ namespace TileGame
         public SaveManager SaveManager { get; set; }
         public TilePooler TilePooler { get; set; }
         public AnalyticsManager AnalyticsManager { get; set; }
+        public HintManager HintManager { get; set; }
         
         public GameScriptsConfig(
             LevelManager levelManager, 
@@ -29,7 +30,8 @@ namespace TileGame
             ScoreManager scoreManager,
             SaveManager saveManager,
             TilePooler tilePooler,
-            AnalyticsManager analyticsManager
+            AnalyticsManager analyticsManager,
+            HintManager hintManager
             )
         {
             LevelManager = levelManager;
@@ -43,6 +45,7 @@ namespace TileGame
             SaveManager = saveManager;
             TilePooler = tilePooler;
             AnalyticsManager = analyticsManager;
+            HintManager = hintManager;
         }
     }
 }
